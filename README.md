@@ -1,6 +1,6 @@
 <div align="center">
 
-# LifeTrail
+# LifeTrail: Benchmarking Multimodal Memory, Personalization, and Proactive Assistance over Long-Horizon Real-World Life Traces
 
 <a href="https://looki-ai.github.io/lifetrail.github.io/">
     <img src="https://img.shields.io/badge/Leaderboard-%231e37ff?style=for-the-badge" alt="Leaderboard"></a>
