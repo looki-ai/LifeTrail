@@ -3,6 +3,8 @@ name = "lifetrail"
 version = "1.0.0"
 description = "LifeTrail benchmark for Harbor: multiple-choice questions over months of de-identified personal life records"
 readme = "README.md"
+license = "CC-BY-NC-4.0"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.12"
 dependencies = []
 

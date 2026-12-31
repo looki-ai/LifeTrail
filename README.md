@@ -99,6 +99,10 @@ All three write their memories with `qwen3.8-flash` by default, so your endpoint
 
 The dataset has 940 extra questions. Pass `--extra` to `lifetrail`, `lifetrail-embed` and `lifetrail-bank` to add them (3.3 GB of tasks), and give `lifetrail-bank` a new `--output` folder.
 
+## License
+
+The code is released under [CC BY-NC 4.0](LICENSE), like the dataset and the traces. The A-MEM prompts are under the MIT License, see [NOTICE](NOTICE).
+
 ## Citation
 
 ```bibtex
