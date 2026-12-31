@@ -1,0 +1,112 @@
+version: 1.0.0
+limits:
+  moments: 15
+  recaps: 5
+  photos: 10
+  index_characters: 2048
+  error_characters: 500
+messages:
+  no_moments: No moments found, try to search with a different time span or keywords.
+  no_events: No matching events found.
+  no_sources: No valid sources found for given indices. Call search tools first.
+  no_content: No relevant content found.
+  bad_date: Dates must use YYYY-MM-DD or YYYY-MM-DD HH:MM, not {value}.
+  bad_range: start_date must not be after end_date.
+  unknown_tool: There is no such tool.
+  tool_error: 'Error during {tool}: {error}'
+  photo: |-
+    Source {index}, photo taken at {time}:
+    {description}
+  audio: 'Source {index}, audio summary: {summary}'
+tools:
+- name: moment_search
+  description: |
+    Search the user's personal moments. A moment is one recorded experience with a text description, an audio summary, a location and
+    photos given as text descriptions. Returns a JSON object that maps source indices to moments in chronological order.
+
+    Guidelines:
+    - Split the request into up to 3 distinct sub-queries that cover different semantic focuses or time windows.
+    - keywords: comma-separated search keywords, or empty to list the moments of the time window from its beginning.
+    - start_date and end_date: YYYY-MM-DD HH:MM, or empty for no limit.
+    - Current query time: {current_query_time}. Resolve relative expressions such as "last week" against it. Nothing later exists.
+    - Search results do not contain the photo descriptions. Pass source indices to memory_file_reader to read them.
+
+    Example: "Help me analyze my diet habits"
+    {"user_query": "Analyze my diet habits", "sub_queries": [
+      {"sub_query": "Meals in the past 24 hours", "keywords": "meal,breakfast,lunch,dinner", "start_date": "2026-07-27 00:00", "end_date": "2026-07-27 23:59"},
+      {"sub_query": "Snacks last week", "keywords": "snack,late-night snack", "start_date": "2026-07-21 00:00", "end_date": "2026-07-27 23:59"}]}
+  parameters:
+    type: object
+    properties:
+      user_query:
+        type: string
+        description: The user's original query, describing what to search for.
+      sub_queries:
+        type: array
+        description: Structured sub-queries, at most 3.
+        maxItems: 3
+        items:
+          type: object
+          properties:
+            sub_query:
+              type: string
+              description: The sub-query with a clear time range and a distinguishable semantic focus.
+            keywords:
+              type: string
+              description: Keywords separated by commas. Leave empty to match all moments.
+            start_date:
+              type: string
+              description: Start date in YYYY-MM-DD HH:MM format.
+            end_date:
+              type: string
+              description: End date in YYYY-MM-DD HH:MM format.
+          required: [sub_query]
+          additionalProperties: false
+    required: [user_query, sub_queries]
+    additionalProperties: false
+- name: event_recap_search
+  description: |
+    Search the user's daily and weekly summaries. They are higher-level narratives generated from the moments. Use this tool for a broad
+    overview of a longer period of time.
+  parameters:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Optional keywords. If omitted, results are filtered by event_types and time range only.
+      event_types:
+        type: array
+        minItems: 1
+        items:
+          type: string
+          enum: [DAILY, WEEKLY]
+        description: Summary types to search. Include all relevant types in one call.
+      start_date:
+        type: string
+        description: Start of the search range in YYYY-MM-DD HH:MM format.
+      end_date:
+        type: string
+        description: End of the search range in YYYY-MM-DD HH:MM format.
+    required: [event_types, start_date, end_date]
+    additionalProperties: false
+- name: memory_file_reader
+  description: |
+    Read the photo descriptions and audio summaries of moments found by moment_search. When the selected moments hold more than 10 photos,
+    the 10 most relevant to the purpose are returned.
+  parameters:
+    type: object
+    properties:
+      purpose:
+        type: string
+        description: What to look for in these moments, related to the user's question.
+      selected_indices:
+        type: array
+        minItems: 1
+        items:
+          type: integer
+        description: Source indices from the results of moment_search.
+      reason:
+        type: string
+        description: Why these moments are relevant.
+    required: [purpose, selected_indices]
+    additionalProperties: false

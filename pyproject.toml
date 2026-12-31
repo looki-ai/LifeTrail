@@ -1,0 +1,59 @@
+[project]
+name = "lifetrail"
+version = "1.0.0"
+description = "LifeTrail benchmark for Harbor: multiple-choice questions over months of de-identified personal life records"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+agents = [
+  "harbor==0.27.0",
+  "openai>=2",
+  "httpx>=0.28",
+  "bm25s==0.3.17",
+  "PyStemmer==3.2.1",
+  "PyYAML==6.0.5",
+  "numpy==2.5.5",
+  "mcp==2.4.1",
+  "jsonschema==4.26.0",
+]
+memory = [
+  "lifetrail[agents]",
+  "rank-bm25==0.2.2",
+  "mem0ai==2.2.1",
+  "qdrant-client==1.20.0",
+  "fastembed==0.9.1",
+  "spacy==3.8.18",
+  "en-core-web-sm",
+]
+memfit = [
+  "lifetrail[agents]",
+  "huggingface-hub>=1",
+  "networkx==3.6.1",
+  "requests>=2",
+  "scikit-learn==1.9.1",
+  "scipy==1.18.1",
+  "sentence-transformers==6.2.0",
+]
+
+[project.scripts]
+lifetrail = "lifetrail.main:main"
+lifetrail-embed = "lifetrail.embeddings:main"
+lifetrail-bank = "lifetrail.banks:main"
+
+[tool.uv.sources]
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["uv_build>=0.9.7,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "lifetrail"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

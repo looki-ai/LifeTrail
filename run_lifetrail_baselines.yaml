@@ -1,0 +1,60 @@
+schema_version: 1
+jobs_dir: jobs
+n_attempts: 1
+n_concurrent_trials: 8
+retry:
+  max_retries: 3
+environment:
+  type: docker
+  delete: true
+agents:
+- &baseline
+  name: no-evidence
+  import_path: lifetrail.agents:NoEvidence
+  model_name: openai/qwen3.8-flash
+  model_api_key_name: OPENAI_API_KEY
+  kwargs: &request
+    request:
+      thinking:
+        type: disabled
+- <<: *baseline
+  name: summaries
+  import_path: lifetrail.agents:Summaries
+- <<: *baseline
+  name: gold-evidence
+  import_path: lifetrail.agents:GoldEvidence
+  kwargs:
+    <<: *request
+    dataset: datasets/lifetrail
+- <<: *baseline
+  name: naive-rag
+  import_path: lifetrail.agents:NaiveRAG
+  kwargs:
+    <<: *request
+    vectors: vectors.sqlite
+- <<: *baseline
+  name: amem
+  import_path: lifetrail.agents:AMem
+  kwargs: &banks
+    <<: *request
+    vectors: vectors.sqlite
+    banks: banks
+- <<: *baseline
+  name: mem0
+  import_path: lifetrail.agents:Mem0
+  kwargs: *banks
+- <<: *baseline
+  name: memfit
+  import_path: lifetrail.agents:MemFit
+  kwargs:
+    <<: *request
+    source: MemFit
+    vectors: memfit.sqlite
+    replies: replies.sqlite
+- <<: *baseline
+  name: agentic-rag
+  import_path: lifetrail.agents:AgenticRAG
+  kwargs:
+    vectors: vectors.sqlite
+datasets:
+- path: datasets/lifetrail

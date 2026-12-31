@@ -1,0 +1,43 @@
+schema_version = "1.4"
+artifacts = ["/app/answer.txt"]
+
+[task]
+name = "lifetrail/{id}"
+description = "Answer a question about a person from months of de-identified life records."
+authors = [
+    { name = "Zixuan Wang" },
+    { name = "Dayu Yue" },
+    { name = "Yilin Gui" },
+    { name = "Yufeng Zhou" },
+    { name = "Bocong Liu" },
+    { name = "Miao Liu" },
+]
+keywords = ["memory", "personalization", "long-horizon", "question-answering"]
+
+[metadata]
+difficulty = "{difficulty}"
+category = "personal-memory"
+question_type = "{task}"
+modality = "{modality}"
+user = "{user}"
+visible_records = {visible_records}
+
+[agent]
+timeout_sec = 1800.0
+network_mode = "no-network"
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 120.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096
+
+[[environment.mcp_servers]]
+name = "memory"
+transport = "stdio"
+command = "lifetrail-memory"
